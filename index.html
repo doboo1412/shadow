@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b141c" />
+    <meta name="description" content="拖动一盏灯，让影子找到自己的座位。一个为手机竖屏设计的 WebGL 短局游戏。" />
+    <title>影子借位 · 纸偶剧场</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="影子借位首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+          <span class="brand-copy"><strong>纸偶剧场</strong><small>夜场仍在继续</small></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="status-light"><i></i>灯火已备</span>
+          <button class="icon-button" id="sound-toggle" type="button" aria-label="关闭声音" title="声音开关">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3V7l-4 3H4Z"/><path d="M15 9.5a4 4 0 0 1 0 5M17.7 7a7.5 7.5 0 0 1 0 10"/></svg>
+          </button>
+          <button class="icon-button" id="help-toggle" type="button" aria-label="查看玩法" title="怎么玩">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.8 9a2.3 2.3 0 1 1 3.6 1.9c-.9.6-1.4 1.1-1.4 2.1M12 16.5h.01"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <aside class="intro-panel" aria-label="游戏介绍">
+          <div class="intro-topline"><span class="tiny-star">✳</span><span>一场关于光与影的短剧</span></div>
+          <h1>影子<br /><em>借位</em></h1>
+          <p class="intro-copy">灯在这里，影子却朝另一边走。灯珠移动时影子隐去，凭感觉带它依次落座。</p>
+          <div class="intro-divider"><span></span><span></span><span></span></div>
+          <div class="mode-heading">今晚演哪一幕</div>
+          <div class="mode-picker" role="group" aria-label="选择游戏模式">
+            <button class="mode-choice is-active" data-mode="chapter" type="button">
+              <span class="mode-symbol mode-symbol-stage" aria-hidden="true">◒</span>
+              <span><strong>剧目</strong><small>练习八幕短剧</small></span>
+              <span class="mode-check" aria-hidden="true">✓</span>
+            </button>
+            <button class="mode-choice" data-mode="sequence" type="button">
+              <span class="mode-symbol mode-symbol-sequence" aria-hidden="true">⌁</span>
+              <span><strong>影序</strong><small>连续落座，追逐纪录</small></span>
+              <span class="mode-check" aria-hidden="true">✓</span>
+            </button>
+          </div>
+          <div class="intro-footnote">
+            <span class="footnote-icon" aria-hidden="true">↗</span>
+            <span>拇指拖灯，影子反向滑行。<br />墨线指路，越过金色边框就会散场。</span>
+          </div>
+        </aside>
+
+        <section class="game-column" aria-label="游戏舞台">
+          <div class="game-frame">
+            <div class="game-heading">
+              <div class="chapter-heading">
+                <span class="chapter-kicker" id="chapter-kicker">第一幕 · 纸偶醒来</span>
+                <span class="chapter-subtitle" id="chapter-subtitle">让影子找到第一张空椅</span>
+              </div>
+              <div class="score-wrap">
+                <small>本场得分</small>
+                <strong id="score-value">0000</strong>
+              </div>
+              <button class="pause-button" id="pause-button" type="button" aria-label="暂停" title="暂停">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 5v10M13.5 5v10"/></svg>
+              </button>
+            </div>
+            <div class="stage-shell" id="stage-shell">
+              <canvas id="stage-canvas" aria-label="可拖动灯珠的 WebGL 舞台"></canvas>
+              <div class="stage-film" aria-hidden="true"></div>
+              <div class="stage-edge" aria-hidden="true"></div>
+              <div class="stage-hint" id="stage-hint"><span class="hint-hand" aria-hidden="true">☝</span><span>拖动金色灯珠<br /><small>移动时影子隐去，凭感觉落座</small></span></div>
+              <div class="stage-flash" id="stage-flash" aria-hidden="true"></div>
+              <div class="stage-notice" id="stage-notice" aria-live="polite"></div>
+            </div>
+            <div class="game-footer">
+              <div class="goal-strip">
+                <div class="goal-icon" aria-hidden="true"><span></span></div>
+                <div class="goal-copy"><small id="goal-eyebrow">下一张影座</small><strong id="goal-text">让影子脚尖落进青色圆环</strong></div>
+                <div class="run-meters">
+                  <div class="distance-meter"><small>累计影程 · 舞台宽</small><strong id="distance-value">0.000</strong></div>
+                  <div class="combo-meter"><small>连影</small><strong id="combo-value">× 0</strong></div>
+                </div>
+              </div>
+              <div class="play-row">
+                <button class="primary-button" id="action-button" type="button">
+                  <span class="button-icon" aria-hidden="true">◌</span><span id="action-label">开始本幕</span><span class="button-tail" aria-hidden="true">↗</span>
+                </button>
+                <button class="quiet-button replay-button" id="replay-button" type="button" aria-label="回放影路" title="回放影路" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8 18 12l-10 6.2V5.8Z"/><path d="M4.5 12a7.5 7.5 0 0 1 12.7-5.3L19 8.5M19.5 12a7.5 7.5 0 0 1-12.7 5.3L5 15.5"/></svg><span id="replay-label">回放</span>
+                </button>
+                <button class="quiet-button" id="restart-button" type="button" aria-label="重新开始" title="重新开始">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.8 10a7.5 7.5 0 0 1 12.5-3L20 9M4 17v-5h5m10.2 2a7.5 7.5 0 0 1-12.5 3L4 15"/></svg>
+                </button>
+              </div>
+              <div class="game-footline"><span id="run-note">慢一点也没关系，影子会跟着灯走。</span><span class="touch-readout" id="touch-readout">拖动灯珠</span></div>
+            </div>
+          </div>
+          <div class="chapter-rail" id="chapter-rail" aria-label="剧目进度"></div>
+          <div class="mobile-mode-picker mode-picker" role="group" aria-label="选择游戏模式">
+            <button class="mode-choice is-active" data-mode="chapter" type="button"><span class="mode-symbol mode-symbol-stage" aria-hidden="true">◒</span><span><strong>剧目</strong><small>练习八幕短剧</small></span><span class="mode-check" aria-hidden="true">✓</span></button>
+            <button class="mode-choice" data-mode="sequence" type="button"><span class="mode-symbol mode-symbol-sequence" aria-hidden="true">⌁</span><span><strong>影序</strong><small>连续落座，追逐纪录</small></span><span class="mode-check" aria-hidden="true">✓</span></button>
+          </div>
+        </section>
+
+        <aside class="record-panel" aria-label="个人纪录">
+          <div class="record-header"><span>留在舞台上的</span><span class="record-spark" aria-hidden="true">✧</span></div>
+          <section class="leaderboard" aria-labelledby="leaderboard-title">
+            <div class="leaderboard-heading"><h2 id="leaderboard-title">最短影路</h2><span>TOP 3 · 舞台宽</span></div>
+            <div class="leaderboard-list" id="leaderboard-list" aria-live="polite"></div>
+          </section>
+          <div class="record-rule"></div>
+          <div class="record-best">
+            <small>历史最佳</small>
+            <div><strong id="best-score">0000</strong><span>分</span></div>
+          </div>
+          <div class="record-grid">
+            <div><small>最长连影</small><strong id="best-combo">0</strong></div>
+            <div><small>已点亮幕数</small><strong id="chapters-cleared">0<span>/8</span></strong></div>
+          </div>
+          <div class="record-rule"></div>
+          <div class="record-date"><span class="date-flower" aria-hidden="true">✿</span><span><small>今日灯位</small><strong id="daily-date">今日固定路线</strong></span></div>
+          <p class="record-note">影程按舞台宽度计。<br />成功落座的最短三条影路保存在本机，可随时回看。</p>
+          <div class="record-bottom"><span class="record-dot"></span>个人纪录只保存在这台设备</div>
+        </aside>
+      </main>
+
+      <footer class="site-footer"><span>纸偶剧场 · 夜场演出</span><span>© <span id="year"></span> 光影仍在</span></footer>
+    </div>
+
+    <dialog class="overlay-dialog" id="modal-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-inner">
+        <button class="dialog-close" id="dialog-close" type="button" aria-label="关闭">×</button>
+        <span class="dialog-flower" aria-hidden="true">✳</span>
+        <h2 id="dialog-title">灯往哪边，影子往反方向</h2>
+        <p id="dialog-copy">拖住金色灯珠，在宽椭圆灯位上移动。影子脚尖沿着墨线滑向下一张青色影座。</p>
+        <div class="dialog-steps"><span>拖动灯珠</span><i>→</i><span>影子反向移动</span><i>→</i><span>落进青环</span></div>
+        <button class="primary-button dialog-action" id="dialog-action" type="button"><span class="button-icon" aria-hidden="true">✦</span><span>我知道了</span><span class="button-tail" aria-hidden="true">↗</span></button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+{"root":["./src/main.ts","./src/game/audio.ts","./src/game/levels.ts","./src/game/math.ts","./src/game/movement.ts","./src/game/renderer.ts","./src/game/trajectory.ts","./tests/levels.test.ts","./tests/math.test.ts","./tests/movement.test.ts","./tests/trajectory.test.ts","./vite.config.ts"],"version":"5.9.3"}
